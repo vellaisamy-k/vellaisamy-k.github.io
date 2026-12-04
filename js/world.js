@@ -123,6 +123,9 @@
   // ---- State ----
   const arch = document.querySelector('#arch');
   const orbit = document.querySelector('#orbit');
+  const skyline = document.querySelector('.skyline');
+  const city = { towers: [], weeks: 0, months: [], peak: null, half: [0, 0], seen: 0, turn: 0 };
+  const cityDrag = { active: false, last: 0 };
   const stages = [...document.querySelectorAll('.stage')].map((stage) => ({
     art: stage.querySelector('.art'),
     shape: models[stage.dataset.stage],
@@ -144,6 +147,41 @@
   let lastScroll = window.scrollY;
   let quality = 1;
   let slow = 0;
+
+  // Activity: one building per day of the past year, from the profile repo's daily feed.
+  const buildCity = (days) => {
+    const sorted = [...days].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-371);
+    const first = new Date(`${sorted[0][0]}T00:00:00Z`);
+    const sunday = new Date(first.getTime() - first.getUTCDay() * 864e5);
+    const index = (iso) => Math.round((new Date(`${iso}T00:00:00Z`) - sunday) / 864e5);
+    city.weeks = Math.floor(index(sorted[sorted.length - 1][0]) / 7) + 1;
+    const peak = Math.max(1, ...sorted.map((day) => day[1]));
+    const sx = 3.2 / city.weeks;
+    const sz = 0.1;
+    const column = (week) => (week - (city.weeks - 1) / 2) * sx;
+    city.half = [(city.weeks / 2) * sx, 3.5 * sz];
+    city.towers = sorted.filter((day) => day[1] > 0).map(([iso, count]) => {
+      const n = index(iso);
+      return {
+        x: column(Math.floor(n / 7)), z: (n % 7 - 3) * sz, w: sx * 0.36, d: sz * 0.36,
+        h: 0.06 + 0.86 * Math.sqrt(count / peak), week: Math.floor(n / 7), count,
+        month: new Date(`${iso}T00:00:00Z`).getUTCMonth(),
+      };
+    });
+    city.peak = city.towers.reduce((best, tower) => (!best || tower.count > best.count ? tower : best), null);
+    city.months = [];
+    for (let week = 1, before = sunday.getUTCMonth(); week < city.weeks; week += 1) {
+      const date = new Date(sunday.getTime() + week * 7 * 864e5);
+      if (date.getUTCMonth() !== before) {
+        city.months.push({ x: column(week), name: date.toLocaleString('en', { month: 'short', timeZone: 'UTC' }) });
+        before = date.getUTCMonth();
+      }
+    }
+    root.classList.add('city');
+  };
+  if (skyline && window.contributionFeed) {
+    window.contributionFeed.then((data) => { if (data) buildCity(data.days); });
+  }
 
   const readColors = () => {
     const style = getComputedStyle(root);
@@ -377,6 +415,92 @@
     });
   };
 
+  // A small plane outline, nose along +x, in the ground plane.
+  const PLANE = [[0.17, 0], [0.05, 0.022], [0.01, 0.13], [-0.025, 0.13], [-0.005, 0.022], [-0.1, 0.022],
+    [-0.13, 0.065], [-0.155, 0.065], [-0.14, 0], [-0.155, -0.065], [-0.13, -0.065], [-0.1, -0.022],
+    [-0.005, -0.022], [-0.025, -0.13], [0.01, -0.13], [0.05, -0.022]];
+  const drawCity = (t) => {
+    if (!city.towers.length) return;
+    const rect = skyline.getBoundingClientRect();
+    if (!onScreen(rect)) return;
+    if (!city.seen && rect.top < height * 0.75 && rect.bottom > height * 0.2) city.seen = t;
+    const since = city.seen ? t - city.seen : 0;
+    const view = {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height * 0.62,
+      size: Math.min(rect.width * 0.25, rect.height * 0.45),
+      yaw: -0.32 + Math.sin(t * 0.13) * 0.12 + city.turn + pointer.x * 0.3,
+      pitch: 0.62 - pointer.y * 0.12,
+    };
+    const [hw, hd] = city.half;
+    halo(view.x, view.y - view.size * 0.35, view.size * 1.9, hue(1), 0.8);
+    drawEdges(path([[-hw, 0, -hd], [hw, 0, -hd], [hw, 0, hd], [-hw, 0, hd]], 'queue'), view, 0.55, { queue: hue(0) });
+
+    // Group edges and rooftops by colour so a year of buildings costs a handful of draw calls.
+    const groups = new Map();
+    city.towers.forEach((tower) => {
+      const local = clamp((since - tower.week * 0.02) / 0.7, 0, 1);
+      if (local <= 0) return;
+      const h = tower.h * (1 - (1 - local) ** 3);
+      const { x, z, w, d } = tower;
+      const corners = [[x - w, z - d], [x + w, z - d], [x + w, z + d], [x - w, z + d]];
+      const base = corners.map(([u, v]) => place([u, 0, v], view));
+      const top = corners.map(([u, v]) => place([u, -h, v], view));
+      const color = hue(tower.month);
+      if (!groups.has(color)) groups.set(color, { lines: [], roofs: [] });
+      const group = groups.get(color);
+      group.roofs.push(top);
+      for (let i = 0; i < 4; i += 1) group.lines.push(base[i], top[i], top[i], top[(i + 1) % 4]);
+    });
+    groups.forEach(({ lines, roofs }, color) => {
+      ctx.fillStyle = color;
+      ctx.globalAlpha = light ? 0.32 : 0.45;
+      ctx.beginPath();
+      roofs.forEach((roof) => {
+        ctx.moveTo(roof[0][0], roof[0][1]);
+        for (let i = 1; i < 4; i += 1) ctx.lineTo(roof[i][0], roof[i][1]);
+        ctx.closePath();
+      });
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < lines.length; i += 2) {
+        ctx.moveTo(lines[i][0], lines[i][1]);
+        ctx.lineTo(lines[i + 1][0], lines[i + 1][1]);
+      }
+      // One thin pass only: a wide glow pass here doubled the frame time on slower machines.
+      // The additive rooftops give the glow instead.
+      ctx.globalAlpha = light ? 0.85 : 0.8;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // Month names along the front edge, and a warning light on the busiest day.
+    city.months.forEach(({ x, name }) => {
+      const p = place([x, 0.02, -hd - 0.22], view);   // negative depth is the front, nearest the viewer
+      label(name, p[0], p[1], clamp(view.size * 0.045, 9, 12), colors.text, 0.85);
+    });
+    const peak = city.peak;
+    if (peak && since > peak.week * 0.02 + 0.7) {
+      const p = place([peak.x, -peak.h - 0.05, peak.z], view);
+      dot(p, 3, hue(2), Math.sin(t * 4) > -0.2 ? 1 : 0.25);
+    }
+
+    // A plane on a slow loop around the city.
+    if (since > 1.4) {
+      const a = (t - city.seen) * 0.3;
+      const at = [Math.cos(a) * 1.9, -1.02 + Math.sin(a * 2) * 0.04, Math.sin(a) * 0.8];
+      const heading = Math.atan2(Math.cos(a) * 0.8, -Math.sin(a) * 1.9);
+      const outline = PLANE.map(([u, v]) => {
+        const [su, sv] = [u * 2.1, v * 2.1];
+        return [at[0] + su * Math.cos(heading) - sv * Math.sin(heading), at[1],
+          at[2] + su * Math.sin(heading) + sv * Math.cos(heading)];
+      });
+      drawEdges(path(outline, 'text'), view, 0.95);
+      dot(place(outline[8], view), 2, Math.sin(t * 6) > 0 ? hue(2) : colors.text, 1);
+    }
+  };
+
   const draw = (now) => {
     const dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0.016;
     // Drop detail once if the device cannot keep up.
@@ -399,6 +523,7 @@
     drawArchitecture(t);
     drawSkills(t);
     drawStages(t);
+    drawCity(t);
     ctx.globalAlpha = 1;
   };
   const loop = (now) => {
@@ -426,6 +551,10 @@
       drag.turn += (event.clientX - drag.last) * 0.01;
       drag.last = event.clientX;
     }
+    if (cityDrag.active) {
+      city.turn += (event.clientX - cityDrag.last) * 0.01;
+      cityDrag.last = event.clientX;
+    }
   }, { passive: true });
   window.addEventListener('pointerdown', (event) => {
     const rect = arch.getBoundingClientRect();
@@ -436,7 +565,15 @@
     drag.active = true;
     drag.last = event.clientX;
   });
-  window.addEventListener('pointerup', () => { drag.active = false; });
+  window.addEventListener('pointerdown', (event) => {
+    if (!city.towers.length || event.pointerType !== 'mouse' || !root.classList.contains('world')) return;
+    const rect = skyline.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
+    event.preventDefault();
+    cityDrag.active = true;
+    cityDrag.last = event.clientX;
+  });
+  window.addEventListener('pointerup', () => { drag.active = false; cityDrag.active = false; });
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
 
   readColors();

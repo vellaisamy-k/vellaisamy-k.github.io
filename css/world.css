@@ -32,3 +32,12 @@ html.world :is(.deps > div, .facts div, .two article, details, .terminal, .conso
 @media (max-width: 52rem) {
   html.world .art { width: 6rem; height: 6rem; margin: 0 auto .5rem; }
 }
+
+/* Activity: the flat skyline image, replaced by the 3D city when the world is on and the feed loaded */
+.skyline { margin: 1.5rem 0 0; }
+.skyline img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.skyline figcaption { margin-top: .6rem; font: .8rem var(--mono); color: var(--muted); }
+html.world.city .skyline { min-height: clamp(18rem, 46vw, 31rem); cursor: grab; display: flex; flex-direction: column; justify-content: flex-end; }
+html.world.city .skyline img { visibility: hidden; position: absolute; width: 1px; height: 1px; }
+html.world.city .skyline:active { cursor: grabbing; }
+html.world.city .city-hint { display: inline; }

@@ -102,6 +102,7 @@
     const atEnd = max > 0 && window.scrollY >= max - 2;
     let current = -1;
     sections.forEach((section, i) => {
+      if (section.hidden) return; // e.g. Activity, before its data exists
       if (section.getBoundingClientRect().top <= window.innerHeight * 0.4) current = i;
     });
     if (atEnd) current = sections.length - 1;

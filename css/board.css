@@ -1,0 +1,64 @@
+/* Split-flap pipeline board (js/board.js adds .board to the console). The board is a dark
+   display in both themes, like the real thing, so its colours are fixed rather than themed. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#projects .console.board {
+  max-width: none;
+  width: fit-content;
+  background: #0d0d26;
+  border-color: #2b2b55;
+  color: #c9cdef;
+  box-shadow: 0 18px 50px -24px #000;
+}
+.board .console-head { border-color: #2b2b55; color: #9aa0c8; }
+.board .console-head button { background: #17173a; border-color: #34346a; color: #eef1ff; }
+.board .console-head button:hover { border-color: #33d6ff; }
+
+.board .jobs { padding: .8rem 1rem 1rem; }
+.board .jobs li {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: .3rem 1.1rem;
+  padding: .2rem 0;
+}
+.board .jobs li::before, .board .jobs li::after { content: none; }
+.board .jobs a { color: inherit; text-decoration: none; border-radius: 4px; }
+.board .jobs a:hover, .board .jobs a:focus-visible { text-decoration: none; }
+
+.flaps { display: inline-flex; gap: 2px; font-size: clamp(.6rem, 2.35vw, .86rem); vertical-align: middle; }
+.flap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.12em;
+  height: 1.7em;
+  border-radius: 3px;
+  background: linear-gradient(#1d1d44 50%, #17173a 50%);
+  color: #f2f4ff;
+  font: 600 1em/1 var(--mono);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .04);
+  backface-visibility: hidden;
+}
+/* The hinge line across the middle of every flap */
+.flap::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - .5px) 0 auto;
+  height: 1px;
+  background: #07071a;
+}
+.board .jobs a:hover .flap, .board .jobs a:focus-visible .flap { background: linear-gradient(#26265a 50%, #1f1f4b 50%); }
+.board .jobs a:focus-visible { outline: 3px solid #33d6ff; outline-offset: 3px; }
+
+/* Status colours follow the pipeline: passed green, running amber, pending grey */
+.board .state .flap { color: #8d94c0; }
+.board li[data-job="passed"] .state .flap { color: #3ddc84; }
+.board li[data-job="running"] .state .flap { color: #ffc24d; }
+html.world .board { background: color-mix(in srgb, #0d0d26 88%, transparent); }
