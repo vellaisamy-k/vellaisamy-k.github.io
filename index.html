@@ -10,7 +10,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/fx.css">
   <script src="js/main.js" defer></script>
+  <script src="js/fx.js" defer></script>
+  <link rel="stylesheet" href="css/world.css">
+  <script src="js/world.js" defer></script>
+  <link rel="stylesheet" href="css/color.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -33,6 +38,7 @@
 
   <main id="main">
     <section class="hero" id="top">
+      <canvas id="net" aria-hidden="true"></canvas>
       <div>
         <p class="eyebrow">pipeline: career / branch: main</p>
         <h1>Vellaisamy K</h1>
@@ -42,7 +48,69 @@
           <a class="button primary" href="#projects">View the pipeline</a>
           <a class="button" href="#contact">Contact me</a>
         </p>
+        <!-- Illustrative terminal. fx.js types these lines out. -->
+        <pre id="terminal" class="terminal" aria-hidden="true"><span>$ az deployment group create -f main.bicep</span>
+<span class="ok">✔ infrastructure ready</span>
+<span>$ dotnet publish -c Release</span>
+<span class="ok">✔ build succeeded</span></pre>
       </div>
+
+      <!-- Illustrative architecture, not a diagram of any one project. -->
+      <svg id="arch" class="arch" viewBox="0 0 440 400" role="img" aria-label="Illustration of a cloud architecture: a client calls a .NET API, which uses a service bus, functions and databases on Azure">
+        <rect class="zone" x="8" y="96" width="424" height="296" rx="18"/>
+        <text class="zone-label" x="24" y="120">AZURE</text>
+        <path id="w1" class="wire" d="M220 70 V150"/>
+        <path id="w2" class="wire" d="M170 180 H95 V250"/>
+        <path id="w3" class="wire" d="M270 180 H345 V250"/>
+        <path id="w4" class="wire" d="M220 210 V320"/>
+        <path id="w5" class="wire" d="M95 310 V345 H180"/>
+        <path id="w6" class="wire" d="M345 310 V345 H260"/>
+        <g class="packets">
+          <circle r="5"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#w1"/></animateMotion></circle>
+          <circle r="5"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#w2"/></animateMotion></circle>
+          <circle r="5"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#w3"/></animateMotion></circle>
+          <circle r="5"><animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#w4"/></animateMotion></circle>
+          <circle r="4"><animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite"><mpath href="#w5"/></animateMotion></circle>
+          <circle r="4"><animateMotion dur="2.1s" begin="0.4s" repeatCount="indefinite"><mpath href="#w6"/></animateMotion></circle>
+        </g>
+        <g class="node" transform="translate(170 10)"><rect width="100" height="60" rx="10"/><path class="ico" d="M36 14h28v20H36zM44 40h12M50 34v6"/><text x="50" y="54">Client</text></g>
+        <g class="node core" transform="translate(170 150)"><rect width="100" height="60" rx="10"/><path class="ico" d="M40 14l-9 10 9 10M60 14l9 10-9 10M54 12l-8 24"/><text x="50" y="53">.NET API</text></g>
+        <g class="node" transform="translate(45 250)"><rect width="100" height="60" rx="10"/><path class="ico" d="M30 16h12v14H30zM46 16h12v14H46zM62 16h10v14H62z"/><text x="50" y="49">Service Bus</text></g>
+        <g class="node" transform="translate(295 250)"><rect width="100" height="60" rx="10"/><path class="ico" d="M54 8L40 27h10l-4 13 15-20H50z"/><text x="50" y="53">Functions</text></g>
+        <g class="node" transform="translate(180 320)"><rect width="80" height="60" rx="10"/><path class="ico" d="M26 14c0-8 28-8 28 0s-28 8-28 0v20c0 8 28 8 28 0V14M26 24c0 8 28 8 28 0"/><text x="40" y="54">Data</text></g>
+      </svg>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <p class="big">I design, build and deliver scalable applications with .NET Core and Azure, from requirements through deployment.</p>
+      <p>I have worked on microservices, REST APIs and cloud-native solutions across healthcare, automotive, payroll and fintech. My recent work includes infrastructure setup and architecture. I use ChatGPT, Claude and GitHub Copilot to speed up delivery.</p>
+      <dl class="facts">
+        <div><dt>Experience</dt><dd><span data-count="5.2">5.2</span> years</dd></div>
+        <div><dt>Projects</dt><dd><span data-count="9">9</span></dd></div>
+        <div><dt>Core stack</dt><dd>.NET + Azure</dd></div>
+        <div><dt>Current focus</dt><dd>Infra with Bicep</dd></div>
+      </dl>
+    </section>
+
+    <section id="skills">
+      <h2>Build dependencies</h2>
+      <!-- Decorative: the same skills are listed in the cards below. -->
+      <div id="orbit" class="orbit js-only" aria-hidden="true"><div class="orbit-core">.NET</div></div>
+      <div class="deps">
+        <div><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>Languages</h3><ul class="tags"><li>C#</li><li>JavaScript</li><li>TypeScript</li></ul></div>
+        <div><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01"/></svg>Backend</h3><ul class="tags"><li>.NET Core 8</li><li>ASP.NET Core</li><li>MVC</li><li>Web API</li><li>Microservices</li><li>Entity Framework</li><li>Dapper</li><li>LINQ</li></ul></div>
+        <div><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v14H3zM3 9h18M9 21h6"/></svg>Frontend</h3><ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>jQuery</li></ul></div>
+        <div><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Databases</h3><ul class="tags"><li>SQL Server</li><li>PostgreSQL</li><li>Cosmos DB</li><li>MySQL</li></ul></div>
+        <div><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 010-8 6 6 0 0111-1 4.500 4.500 0 010 9z"/></svg>Cloud and DevOps</h3><ul class="tags"><li>Azure App Service</li><li>Azure Functions</li><li>Service Bus</li><li>Azure DevOps</li><li>CI/CD</li><li>Bicep</li><li>Infra setup</li><li>Deployment</li></ul></div>
+        <div><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3 8-8 10-5-2-8-5-8-10V6zM8 12l3 3 5-6"/></svg>Architecture and quality</h3><ul class="tags"><li>Clean Architecture</li><li>Design Patterns</li><li>REST APIs</li><li>Git</li><li>SonarQube</li><li>XUnit</li></ul></div>
+        <div><h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>AI tools</h3><ul class="tags"><li>ChatGPT</li><li>Claude</li><li>GitHub Copilot</li></ul></div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2>The pipeline</h2>
+      <p>Nine projects, oldest first. Open a stage to see what I did.</p>
 
       <div class="console" aria-label="Project pipeline overview">
         <div class="console-head">
@@ -61,38 +129,11 @@
           <li data-job="running"><a href="#p-urhealth">URHealth</a></li>
         </ol>
       </div>
-    </section>
-
-    <section id="about">
-      <h2>About</h2>
-      <p class="big">I design, build and deliver scalable applications with .NET Core and Azure, from requirements through deployment.</p>
-      <p>I have worked on microservices, REST APIs and cloud-native solutions across healthcare, automotive, payroll and fintech. My recent work includes infrastructure setup and architecture. I use ChatGPT, Claude and GitHub Copilot to speed up delivery.</p>
-      <dl class="facts">
-        <div><dt>Experience</dt><dd>5.2 years</dd></div>
-        <div><dt>Core stack</dt><dd>.NET + Azure</dd></div>
-        <div><dt>Current focus</dt><dd>Infra with Bicep</dd></div>
-      </dl>
-    </section>
-
-    <section id="skills">
-      <h2>Build dependencies</h2>
-      <div class="deps">
-        <div><h3>Languages</h3><ul class="tags"><li>C#</li><li>JavaScript</li><li>TypeScript</li></ul></div>
-        <div><h3>Backend</h3><ul class="tags"><li>.NET Core 8</li><li>ASP.NET Core</li><li>MVC</li><li>Web API</li><li>Microservices</li><li>Entity Framework</li><li>Dapper</li><li>LINQ</li></ul></div>
-        <div><h3>Frontend</h3><ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>jQuery</li></ul></div>
-        <div><h3>Databases</h3><ul class="tags"><li>SQL Server</li><li>PostgreSQL</li><li>Cosmos DB</li><li>MySQL</li></ul></div>
-        <div><h3>Cloud and DevOps</h3><ul class="tags"><li>Azure App Service</li><li>Azure Functions</li><li>Service Bus</li><li>Azure DevOps</li><li>CI/CD</li><li>Bicep</li><li>Infra setup</li><li>Deployment</li></ul></div>
-        <div><h3>Architecture and quality</h3><ul class="tags"><li>Clean Architecture</li><li>Design Patterns</li><li>REST APIs</li><li>Git</li><li>SonarQube</li><li>XUnit</li></ul></div>
-        <div><h3>AI tools</h3><ul class="tags"><li>ChatGPT</li><li>Claude</li><li>GitHub Copilot</li></ul></div>
-      </div>
-    </section>
-
-    <section id="projects">
-      <h2>The pipeline</h2>
-      <p>Nine projects, oldest first. Open a stage to see what I did.</p>
 
       <ol class="pipeline">
+        <li class="flow" aria-hidden="true"></li>
         <li class="stage passed" data-stage="omnex" id="p-omnex">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path d="M18 72l8-22h48l10 22M14 72h76v16H14z"/><circle cx="30" cy="90" r="7"/><circle cx="74" cy="90" r="7"/><circle class="g pop" cx="92" cy="30" r="17"/><path class="g draw" d="M84 30l6 6 11-12"/></svg>
           <details>
             <summary><span class="status">passed</span><strong>Omnex Obot</strong><span class="what">ASPICE compliance rule engine for automotive documentation</span></summary>
             <ul>
@@ -104,6 +145,7 @@
         </li>
 
         <li class="stage passed" data-stage="kare" id="p-kare">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path class="pulse" d="M60 10l40 14v30c0 28-18 46-40 56-22-10-40-28-40-56V24z"/><path d="M44 58h32v26H44z"/><path class="g lift" d="M50 58V48a10 10 0 0120 0v10"/></svg>
           <details>
             <summary><span class="status">passed</span><strong>Kare</strong><span class="what">Healthcare access control system</span></summary>
             <ul>
@@ -115,6 +157,7 @@
         </li>
 
         <li class="stage passed" data-stage="edenred" id="p-edenred">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="46" cy="94" rx="28" ry="9"/><path d="M18 94V74M74 94V74"/><ellipse cx="46" cy="74" rx="28" ry="9"/><path d="M18 74V56M74 74V56"/><ellipse cx="46" cy="56" rx="28" ry="9"/><g class="float"><circle class="g" cx="84" cy="32" r="18"/><path class="g" d="M84 22v20M78 28h12M78 36h12"/></g></svg>
           <details>
             <summary><span class="status">passed</span><strong>Edenred C3Portal</strong><span class="what">Payroll management system</span></summary>
             <ul>
@@ -126,6 +169,7 @@
         </li>
 
         <li class="stage passed" data-stage="honeywell" id="p-honeywell">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path d="M10 38h34v44H10zM17 50h20M17 60h20M17 70h12"/><path class="g dash" d="M50 60h24"/><path class="g" d="M68 52l9 8-9 8"/><path class="pulse" d="M82 30h30v60H82z"/><circle class="g blink" cx="97" cy="42" r="3"/></svg>
           <details>
             <summary><span class="status">passed</span><strong>Honeywell LogBook</strong><span class="what">WCF to .NET Core migration</span></summary>
             <ul>
@@ -138,6 +182,7 @@
         </li>
 
         <li class="stage passed" data-stage="planet-mod" id="p-planet-mod">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path d="M26 14h52v92l-9-7-9 7-8-7-8 7-9-7-9 7z"/><path d="M38 34h28M38 48h28M38 62h16"/><g class="spin" style="transform-origin:86px 78px"><path class="g" d="M103 78a17 17 0 11-6-13"/><path class="g" d="M98 54v12H86"/></g></svg>
           <details>
             <summary><span class="status">passed</span><strong>Planet MOD</strong><span class="what">VAT refund system for American military personnel in the UAE</span></summary>
             <ul>
@@ -151,6 +196,7 @@
         </li>
 
         <li class="stage passed" data-stage="falcon" id="p-falcon">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path d="M32 32h56v56H32z"/><path class="dash" d="M46 32V12M60 32V12M74 32V12M46 108V88M60 108V88M74 108V88M32 46H12M32 60H12M32 74H12M108 46H88M108 60H88M108 74H88"/><path class="g pulse" d="M60 42l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/></svg>
           <details>
             <summary><span class="status">passed</span><strong>Falcon</strong><span class="what">AI prototype and insights platform</span></summary>
             <ul>
@@ -164,6 +210,7 @@
         </li>
 
         <li class="stage passed" data-stage="smart-gate" id="p-smart-gate">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path d="M12 104V16h96v88M6 104h108"/><path class="door-l" d="M18 24h40v78H18zM48 60v10"/><path class="door-r" d="M62 24h40v78H62zM72 60v10"/><circle class="g blink" cx="60" cy="10" r="4"/></svg>
           <details>
             <summary><span class="status">passed</span><strong>Planet Smart Gate</strong><span class="what">Senior .NET Backend Engineer: full backend build</span></summary>
             <ul>
@@ -176,6 +223,7 @@
         </li>
 
         <li class="stage passed" data-stage="odoo" id="p-odoo">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path class="dash" d="M60 40L28 84M60 40l32 44M28 84h64"/><circle cx="60" cy="28" r="12"/><circle cx="24" cy="90" r="12"/><circle cx="96" cy="90" r="12"/><circle class="g pulse" cx="60" cy="68" r="8"/></svg>
           <details>
             <summary><span class="status">passed</span><strong>Odoo CRM (Planet)</strong><span class="what">Architecture and infrastructure for a CRM application built on Odoo</span></summary>
             <ul>
@@ -186,6 +234,7 @@
         </li>
 
         <li class="stage running" data-stage="urhealth" id="p-urhealth">
+          <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path class="float" d="M34 62a18 18 0 012-36 24 24 0 0145-2 19 19 0 014 38z"/><path class="g dash" d="M60 66v20"/><path d="M24 88h72v24H24z"/><path class="g" d="M36 95l8 5-8 5"/><path class="g blink" d="M52 106h20"/></svg>
           <details open>
             <summary><span class="status">running</span><strong>URHealth</strong><span class="what">Current work: infrastructure as code</span></summary>
             <ul>

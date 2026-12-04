@@ -1,0 +1,101 @@
+/* Colour layer, loaded last. world.js reads --c-* and each stage's --hue. */
+:root {
+  --c-cyan: #33d6ff;
+  --c-blue: #6ea8ff;
+  --c-violet: #b18cff;
+  --c-pink: #ff6bbd;
+  --c-coral: #ff8a65;
+  --c-amber: #ffc24d;
+  --c-green: #3ddc84;
+  --rainbow: linear-gradient(100deg, var(--c-cyan), var(--c-violet), var(--c-pink), var(--c-amber), var(--c-green), var(--c-cyan));
+}
+html[data-theme="dark"] { --bg: #0a0a1f; --panel: #15152f; --line: #33335c; }
+html[data-theme="light"] {
+  --c-cyan: #006d8f;
+  --c-blue: #1f5fbf;
+  --c-violet: #6a35cc;
+  --c-pink: #b81d73;
+  --c-coral: #b0401c;
+  --c-amber: #875000;
+  --c-green: #0f7a43;
+  --bg: #faf8ff;
+}
+
+/* Soft colour clouds behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 20% 22%, color-mix(in srgb, var(--c-violet) 28%, transparent), transparent 70%),
+    radial-gradient(34vmax 34vmax at 82% 30%, color-mix(in srgb, var(--c-cyan) 20%, transparent), transparent 70%),
+    radial-gradient(40vmax 40vmax at 68% 82%, color-mix(in srgb, var(--c-pink) 22%, transparent), transparent 70%),
+    radial-gradient(30vmax 30vmax at 18% 78%, color-mix(in srgb, var(--c-blue) 20%, transparent), transparent 70%);
+}
+html.motion body::before { animation: drift 24s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(6vmax, -5vmax) scale(1.08); } }
+
+/* Gradient name, headings and buttons */
+.hero h1, html.quick .hero h1, html.world .hero h1 {
+  background: var(--rainbow);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+h2::before { color: var(--c-pink); }
+main h2 { width: fit-content; max-width: 100%; }
+main h2::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: .5rem;
+  border-radius: 4px;
+  background: var(--rainbow);
+}
+.deploy h2 { margin-inline: auto; }
+.role span { color: var(--c-cyan); }
+.bar { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.progress span { background: var(--rainbow); }
+.button.primary {
+  border: 0;
+  background: linear-gradient(100deg, var(--c-cyan), var(--c-violet), var(--c-pink));
+  color: var(--bg);
+  font-weight: 700;
+  box-shadow: 0 8px 28px -10px var(--c-pink);
+}
+.button:not(.primary) { border-color: var(--c-violet); }
+
+/* One colour per card */
+.facts div:nth-child(1), .deps > div:nth-child(1), .two article:nth-child(1) { --hue: var(--c-cyan); }
+.facts div:nth-child(2), .deps > div:nth-child(2), .two article:nth-child(2) { --hue: var(--c-pink); }
+.facts div:nth-child(3), .deps > div:nth-child(3) { --hue: var(--c-violet); }
+.facts div:nth-child(4), .deps > div:nth-child(4) { --hue: var(--c-amber); }
+.deps > div:nth-child(5) { --hue: var(--c-blue); }
+.deps > div:nth-child(6) { --hue: var(--c-green); }
+.deps > div:nth-child(7) { --hue: var(--c-coral); }
+.facts div, .deps > div, .two article { border-color: color-mix(in srgb, var(--hue) 45%, transparent); border-top: 4px solid var(--hue); }
+.facts div:hover, .deps > div:hover, .two article:hover { border-color: var(--hue); box-shadow: 0 12px 34px -12px var(--hue); }
+.facts dd, .deps h3 { color: var(--hue); }
+.deps .icon { stroke: var(--hue); }
+.deps .tags li { border-color: color-mix(in srgb, var(--hue) 55%, transparent); }
+
+/* One colour per project */
+.stage[data-stage="omnex"] { --hue: var(--c-coral); }
+.stage[data-stage="kare"] { --hue: var(--c-green); }
+.stage[data-stage="edenred"] { --hue: var(--c-amber); }
+.stage[data-stage="honeywell"] { --hue: var(--c-blue); }
+.stage[data-stage="planet-mod"] { --hue: var(--c-pink); }
+.stage[data-stage="falcon"] { --hue: var(--c-violet); }
+.stage[data-stage="smart-gate"] { --hue: var(--c-cyan); }
+.stage[data-stage="odoo"] { --hue: var(--c-pink); }
+.stage[data-stage="urhealth"] { --hue: var(--c-cyan); }
+.stage details { border-color: color-mix(in srgb, var(--hue) 50%, transparent); border-left: 4px solid var(--hue); }
+.stage details[open] { border-color: var(--hue); box-shadow: 0 14px 40px -18px var(--hue); }
+.stage summary strong { color: var(--hue); }
+.stage .tags li { border-color: color-mix(in srgb, var(--hue) 55%, transparent); }
+.stage .art { stroke: var(--hue); }
+.deploy .status, .eyebrow { color: var(--c-cyan); }

@@ -1,0 +1,174 @@
+/* Graphics and motion. Animations only run under html.motion, which is
+   absent for reduced motion and quick view. */
+
+/* Hero */
+.hero { position: relative; isolation: isolate; }
+#net {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+#projects { overflow-x: clip; } /* cards slide in from the sides */
+.hero h1 {
+  background: linear-gradient(100deg, var(--text) 35%, var(--accent) 50%, var(--pass) 60%, var(--text) 75%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html.motion .hero h1 { animation: shine 6s linear infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+.terminal {
+  margin: 1.5rem 0 0;
+  min-height: 7.6em;
+  padding: .9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font: .78rem/1.65 var(--mono);
+  white-space: pre-wrap;
+}
+.terminal .ok { color: var(--pass); }
+.terminal .cursor::after { content: "▌"; color: var(--pass); }
+
+.arch { width: 100%; height: auto; overflow: visible; font: 600 12px var(--mono); }
+.arch .zone { fill: none; stroke: var(--line); stroke-dasharray: 6 6; }
+.arch .zone-label { fill: var(--muted); letter-spacing: .2em; }
+.arch .wire { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 6; opacity: .7; }
+.arch .node rect { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.arch .node.core rect { stroke: var(--pass); stroke-width: 2.5; }
+.arch .node .ico { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.arch .node text { fill: var(--text); text-anchor: middle; }
+.arch .packets circle { fill: var(--pass); filter: drop-shadow(0 0 6px var(--pass)); }
+html:not(.motion) .arch .packets { display: none; }
+html.motion .arch .wire { animation: flow 1s linear infinite; }
+html.motion .arch .node.core rect { animation: glow 2.4s ease-in-out infinite; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+@keyframes glow { 50% { filter: drop-shadow(0 0 10px var(--pass)); } }
+
+/* Headings, cards */
+h2 { position: relative; }
+h2::before { content: "// "; font-family: var(--mono); color: var(--pass); }
+.deploy h2::before { content: none; }
+.icon { width: 1.4em; height: 1.4em; margin-right: .5rem; vertical-align: -.3em; fill: none; stroke: var(--pass); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.deps > div, .facts div, .two article {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .15s, border-color .2s, box-shadow .2s;
+}
+.deps > div:hover, .facts div:hover, .two article:hover { border-color: var(--accent); box-shadow: 0 10px 30px -12px var(--accent); }
+
+/* Orbit */
+.orbit { position: relative; width: min(40rem, 100%); aspect-ratio: 1; margin: 0 auto 2.5rem; overflow: hidden; }
+html:not(.js) .orbit { display: none; }
+.orbit-core {
+  position: absolute;
+  inset: 39%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--pass);
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 0 40px -6px var(--pass);
+  font: 700 clamp(1rem, 4vw, 1.6rem) var(--mono);
+}
+.ring { position: absolute; inset: var(--inset); border: 1px dashed var(--line); border-radius: 50%; }
+.chip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: .2rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--chip, var(--accent));
+  font: 600 clamp(.6rem, 2.4vw, .8rem) var(--mono);
+  white-space: nowrap;
+}
+html.motion .ring { animation: turn var(--time) linear infinite var(--dir); }
+html.motion .chip { animation: counter var(--time) linear infinite var(--dir); }
+html.motion .orbit:hover .ring, html.motion .orbit:hover .chip { animation-play-state: paused; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes counter {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+
+/* Console above the pipeline */
+#projects .console { max-width: 30rem; margin: 1.5rem 0 3rem; }
+
+/* Project artwork */
+.pipeline { position: relative; }
+.flow { position: absolute; left: .95rem; top: 0; z-index: 2; width: 2px; height: 0; list-style: none; }
+.flow::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent), 0 0 22px 5px var(--accent);
+}
+html:not(.motion) .flow { display: none; }
+.stage:nth-child(2)::before { top: 1.5rem; }
+
+.art { display: block; width: 4.5rem; height: 4.5rem; margin: 0 0 .5rem; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.art .g { stroke: var(--pass); }
+.art * { transform-box: fill-box; transform-origin: center; }
+.art .spin { transform-box: view-box; }
+html.motion .reached .art .pulse { animation: beat 2s ease-in-out infinite; }
+html.motion .reached .art .float { animation: bob 2.6s ease-in-out infinite; }
+html.motion .reached .art .spin { animation: turn 5s linear infinite; }
+html.motion .reached .art .dash { stroke-dasharray: 6 8; animation: flow .9s linear infinite; }
+html.motion .reached .art .blink { animation: blink 1s steps(2, jump-none) infinite; }
+html.motion .reached .art .pop { animation: beat 1.8s ease-in-out infinite; }
+html.motion .reached .art .lift { animation: bob 2s ease-in-out infinite; }
+html.motion .reached .art .draw { stroke-dasharray: 40; animation: draw 2s ease infinite; }
+html.motion .reached .art .door-l { animation: open-left 3.2s ease-in-out infinite; }
+html.motion .reached .art .door-r { animation: open-right 3.2s ease-in-out infinite; }
+@keyframes beat { 50% { transform: scale(1.08); } }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes blink { 50% { opacity: .15; } }
+@keyframes draw { from { stroke-dashoffset: 40; } 40%, to { stroke-dashoffset: 0; } }
+@keyframes open-left { 0%, 15%, 100% { transform: none; } 45%, 70% { transform: translateX(-70%); } }
+@keyframes open-right { 0%, 15%, 100% { transform: none; } 45%, 70% { transform: translateX(70%); } }
+
+/* Zigzag on wide screens: card on one side, artwork on the other */
+@media (min-width: 52.01rem) {
+  .stage { padding: 0 0 2.5rem; min-height: 11rem; }
+  .stage::before { left: calc(50% - 1px); }
+  .stage::after { left: calc(50% - 1rem); top: 1.5rem; z-index: 1; }
+  .stage:last-child::before { height: 2.5rem; }
+  .flow { left: calc(50% - 1px); }
+  .stage details { position: relative; width: calc(50% - 3rem); }
+  .stage .art { position: absolute; top: 0; right: calc(25% - 6.5rem); width: 8.5rem; height: 8.5rem; margin: 0; }
+  .stage:nth-child(odd) details { margin-left: auto; }
+  .stage:nth-child(odd) .art { right: auto; left: calc(25% - 6.5rem); }
+  html.motion .stage details { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  html.motion .stage:nth-child(even):not(.reached) details { transform: translateX(-2.5rem); }
+  html.motion .stage:nth-child(odd):not(.reached) details { transform: translateX(2.5rem); }
+  html.motion .stage .art { transition: scale .6s; }
+  html.motion .stage:not(.reached) .art { scale: .7; }
+}
+
+@media (max-width: 52rem) {
+  .flow { left: .7rem; }
+  .arch { max-width: 26rem; margin: 0 auto; }
+}
+
+/* Narrow phones have room for two rings only */
+@media (max-width: 36rem) {
+  .ring:last-child { display: none; }
+  .ring:nth-child(3) { inset: 12%; }
+}
+
+/* Quick view drops the decoration */
+html.quick #net, html.quick .arch, html.quick .terminal, html.quick .orbit,
+html.quick .art, html.quick #projects .console { display: none; }
+html.quick .stage { min-height: 0; padding-bottom: .5rem; }
+html.quick .hero h1 { color: var(--text); background: none; }

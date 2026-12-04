@@ -124,6 +124,4 @@
     event.currentTarget.replaceWith(link);
     link.focus();
   });
-
-  runPipeline();
 })();
