@@ -1,0 +1,6 @@
+# Publish the website only. Everything else stays on this computer.
+/*
+!/.gitignore
+!/index.html
+!/css/
+!/js/
